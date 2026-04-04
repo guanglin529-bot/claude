@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FoodMax — 订单成功后购物车引导原型</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
+  background: #f0f2f5;
+  color: #1a1a1a;
+  padding: 28px 24px 60px;
+}
+
+.page-title { text-align:center; margin-bottom:32px; }
+.page-title h1 { font-size:20px; font-weight:800; color:#111; }
+.page-title p  { font-size:13px; color:#888; margin-top:5px; }
+
+/* ─── phones row ─── */
+.phones-row {
+  display:flex; gap:20px; justify-content:center;
+  align-items:flex-start; flex-wrap:wrap; max-width:1200px; margin:0 auto;
+}
+.phone-wrap { display:flex; flex-direction:column; align-items:center; gap:10px; }
+.phone-label {
+  font-size:12px; font-weight:700; color:#333;
+  background:#fff; border-radius:20px; padding:4px 14px;
+  box-shadow:0 1px 4px rgba(0,0,0,.12);
+}
+.phone {
+  width:296px; height:620px; background:#fff;
+  border-radius:34px; border:7px solid #1a1a1a;
+  box-shadow:0 8px 32px rgba(0,0,0,.22), inset 0 0 0 1.5px #333;
+  overflow:hidden; display:flex; flex-direction:column;
+}
+.status-bar {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:7px 14px 4px; font-size:11px; font-weight:600;
+  background:#fff; flex-shrink:0;
+}
+.scroll-area {
+  flex:1; overflow-y:auto; overflow-x:hidden; background:#f5f5f5;
+  scrollbar-width:none;
+}
+.scroll-area::-webkit-scrollbar { display:none; }
+.top-nav {
+  background:#fff; padding:7px 12px 8px;
+  border-bottom:1px solid #f0f0f0; flex-shrink:0;
+  display:flex; align-items:center; gap:8px;
+}
+.nav-back { font-size:18px; color:#555; }
+.nav-title { font-size:13px; font-weight:700; color:#111; }
+
+/* ─── Success page ─── */
+.success-hero {
+  display:flex; flex-direction:column; align-items:center;
+  padding:28px 16px 20px; background:#fff;
+  border-bottom:6px solid #f5f5f5;
+}
+.success-circle {
+  width:68px; height:68px; border-radius:50%; background:#dcfce7;
+  display:flex; align-items:center; justify-content:center;
+  font-size:34px; margin-bottom:12px;
+  box-shadow:0 0 0 8px #f0fdf4;
+}
+.success-title { font-size:17px; font-weight:800; color:#111; margin-bottom:4px; }
+.success-sub   { font-size:12px; color:#888; }
+
+.order-summary {
+  background:#fff; margin:0 0 6px; padding:12px 14px;
+  border-bottom:6px solid #f5f5f5;
+}
+.summary-row {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:5px 0; font-size:12px; border-bottom:1px solid #f5f5f5;
+}
+.summary-row:last-child { border-bottom:none; }
+.summary-row .label { color:#999; }
+.summary-row .value { font-weight:600; color:#111; }
+.smart-badge {
+  display:inline-flex; align-items:center; gap:3px;
+  font-size:9px; font-weight:600; color:#16a34a; background:#dcfce7;
+  border-radius:4px; padding:2px 5px;
+}
+
+/* ─── Cart reminder card (the key component) ─── */
+.cart-reminder {
+  background:#fff; margin:0 0 6px; padding:14px;
+  border-bottom:6px solid #f5f5f5;
+}
+.reminder-header {
+  display:flex; align-items:center; gap:8px; margin-bottom:10px;
+}
+.reminder-icon-wrap {
+  position:relative; flex-shrink:0;
+}
+.reminder-icon {
+  width:36px; height:36px; border-radius:10px;
+  background:#eff6ff; display:flex; align-items:center;
+  justify-content:center; font-size:18px;
+}
+.reminder-dot {
+  position:absolute; top:-3px; right:-3px;
+  width:14px; height:14px; border-radius:50%;
+  background:#ef4444; border:2px solid #fff;
+  display:flex; align-items:center; justify-content:center;
+  font-size:8px; font-weight:800; color:#fff;
+}
+.reminder-text h4  { font-size:13px; font-weight:700; color:#111; }
+.reminder-text p   { font-size:11px; color:#888; margin-top:1px; }
+
+/* Item previews */
+.preview-items {
+  display:flex; gap:6px; margin-bottom:12px; overflow-x:auto;
+  scrollbar-width:none;
+}
+.preview-items::-webkit-scrollbar { display:none; }
+.preview-item {
+  flex-shrink:0; display:flex; flex-direction:column; align-items:center; gap:4px;
+}
+.preview-thumb {
+  width:50px; height:50px; border-radius:8px; background:#e8f5e9;
+  display:flex; align-items:center; justify-content:center; font-size:22px;
+  border:1.5px solid #f0f0f0; position:relative;
+}
+.preview-qty {
+  position:absolute; bottom:-4px; right:-4px;
+  width:16px; height:16px; border-radius:50%;
+  background:#3b82f6; border:1.5px solid #fff;
+  display:flex; align-items:center; justify-content:center;
+  font-size:9px; font-weight:800; color:#fff;
+}
+.preview-name { font-size:9px; color:#666; max-width:50px; text-align:center; line-height:1.3; }
+.preview-price { font-size:10px; font-weight:700; color:#111; }
+
+/* reminder buttons */
+.reminder-actions { display:flex; gap:8px; }
+.btn-primary-blue {
+  flex:1; background:#2563eb; color:#fff; border:none;
+  border-radius:9px; padding:10px; font-size:12px; font-weight:700; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; gap:4px;
+}
+.btn-secondary {
+  flex:0 0 auto; background:#f5f5f5; color:#666; border:none;
+  border-radius:9px; padding:10px 14px; font-size:12px; font-weight:600; cursor:pointer;
+}
+
+/* Delivery merge hint */
+.merge-hint {
+  background:#f0fdf4; border:1px solid #86efac; border-radius:8px;
+  padding:8px 10px; margin-bottom:12px;
+  display:flex; align-items:flex-start; gap:6px;
+  font-size:10px; color:#166534; line-height:1.5;
+}
+
+/* CTA buttons at bottom of success page */
+.action-row {
+  background:#fff; padding:12px 14px; display:flex; flex-direction:column; gap:8px;
+}
+.btn-ghost {
+  background:#fff; border:1.5px solid #e5e5e5; color:#555;
+  border-radius:9px; padding:10px; font-size:12px; font-weight:600; text-align:center;
+}
+.tab-bar {
+  display:flex; justify-content:space-around; padding:6px 0 3px;
+  background:#fff; border-top:1px solid #f0f0f0; flex-shrink:0;
+}
+.tab-item { display:flex; flex-direction:column; align-items:center; gap:1px; font-size:9px; color:#999; }
+.tab-item.active { color:#22c55e; }
+.tab-icon { font-size:17px; }
+.tab-dot { position:relative; }
+.badge-dot {
+  position:absolute; top:-1px; right:-3px;
+  width:7px; height:7px; background:#ef4444; border-radius:50%; border:1.5px solid #fff;
+}
+
+/* ─── Cart page ─── */
+.cart-section { background:#fff; margin:0 0 6px; padding:12px 14px; border-bottom:6px solid #f5f5f5; }
+.cart-section-title {
+  font-size:12px; font-weight:700; color:#2563eb;
+  margin-bottom:10px; display:flex; align-items:center; gap:5px;
+}
+.cart-item {
+  display:flex; align-items:center; gap:8px;
+  padding:8px 0; border-bottom:1px solid #f5f5f5;
+}
+.cart-item:last-child { border-bottom:none; }
+.cimg {
+  width:42px; height:42px; border-radius:8px;
+  background:#dbeafe; display:flex; align-items:center;
+  justify-content:center; font-size:18px; flex-shrink:0;
+}
+.cinfo { flex:1; min-width:0; }
+.cname { font-size:11px; font-weight:600; color:#111; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cspec { font-size:10px; color:#999; margin-top:1px; }
+.cprice { font-size:12px; font-weight:700; color:#111; margin-top:2px; }
+.cqty { display:flex; align-items:center; gap:5px; flex-shrink:0; }
+.cqbtn {
+  width:22px; height:22px; border-radius:50%;
+  border:1.5px solid #3b82f6; background:#fff; color:#3b82f6;
+  font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; cursor:pointer;
+}
+.cqbtn.filled { background:#3b82f6; color:#fff; }
+.cqnum { font-size:12px; font-weight:700; min-width:14px; text-align:center; }
+
+.price-summary {
+  background:#fff; padding:12px 14px; border-bottom:6px solid #f5f5f5;
+}
+.price-row {
+  display:flex; justify-content:space-between;
+  font-size:12px; padding:4px 0; color:#666; border-bottom:1px solid #f5f5f5;
+}
+.price-row:last-child { border-bottom:none; font-size:14px; font-weight:800; color:#111; }
+.price-row:last-child .pv { color:#2563eb; }
+
+.bottom-bar {
+  background:#fff; border-top:1px solid #e5e5e5; padding:8px 12px; flex-shrink:0;
+}
+.cart-checkout-btn {
+  background:#2563eb; color:#fff; border:none; border-radius:10px;
+  padding:11px 14px; width:100%; display:flex; align-items:center;
+  justify-content:space-between; cursor:pointer;
+}
+.cart-checkout-btn .bl { font-size:11px; font-weight:700; }
+.cart-checkout-btn .bl span { font-size:9px; opacity:.8; display:block; }
+.cart-checkout-btn .bp { font-size:14px; font-weight:800; }
+
+/* flow arrow */
+.flow-arrow {
+  display:flex; flex-direction:column; align-items:center;
+  justify-content:center; padding-top:60px; gap:4px;
+}
+.flow-arrow .fa { font-size:22px; color:#3b82f6; }
+.flow-arrow span { font-size:10px; font-weight:600; color:#999; text-align:center; max-width:55px; line-height:1.4; }
+
+/* ─── Design notes ─── */
+.design-notes {
+  max-width:1160px; margin:32px auto 0;
+  background:#fff; border-radius:12px; padding:20px 22px;
+  box-shadow:0 2px 8px rgba(0,0,0,.06);
+}
+.design-notes h3 { font-size:14px; font-weight:800; color:#111; margin-bottom:14px; }
+.notes-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+.note-item { display:flex; gap:8px; }
+.note-icon { font-size:18px; flex-shrink:0; }
+.note-title { font-size:12px; font-weight:700; color:#111; margin-bottom:3px; }
+.note-body  { font-size:11px; color:#555; line-height:1.6; }
+
+/* Merge hint pill */
+.merge-pill {
+  display:inline-flex; align-items:center; gap:4px;
+  background:#f0fdf4; border:1px solid #86efac; border-radius:12px;
+  padding:3px 10px; font-size:10px; font-weight:600; color:#16a34a;
+  margin-bottom:10px;
+}
+
+@media(max-width:900px){
+  .phones-row { flex-direction:column; align-items:center; }
+  .flow-arrow { flex-direction:row; padding-top:0; padding:16px 0; }
+  .notes-grid { grid-template-columns:1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="page-title">
+  <h1>订单成功后 — 购物车引导原型</h1>
+  <p>非强制方式引导完成购物车结算，提升下单品宽</p>
+</div>
+
+<div class="phones-row">
+
+  <!-- ── Phone 1: Order Success with Cart Reminder ── -->
+  <div class="phone-wrap">
+    <div class="phone-label">① 订单成功页 — 购物车引导</div>
+    <div class="phone">
+      <div class="status-bar"><span>9:44</span><span>🔋●●●</span></div>
+      <div class="top-nav">
+        <span class="nav-back">‹</span>
+        <span class="nav-title">下单成功</span>
+      </div>
+      <div class="scroll-area">
+
+        <!-- Success hero -->
+        <div class="success-hero">
+          <div class="success-circle">✅</div>
+          <div class="success-title">下单成功！</div>
+          <div class="success-sub">订单 #FM-0012 · 预计明日 06:00–08:00 到货</div>
+        </div>
+
+        <!-- Order summary -->
+        <div class="order-summary">
+          <div class="summary-row">
+            <span class="label">订单来源</span>
+            <span class="value"><span class="smart-badge">🟢 Smart List</span></span>
+          </div>
+          <div class="summary-row">
+            <span class="label">商品件数</span>
+            <span class="value">6 件</span>
+          </div>
+          <div class="summary-row">
+            <span class="label">实付金额</span>
+            <span class="value" style="color:#22c55e;">$206.45</span>
+          </div>
+        </div>
+
+        <!-- ★ KEY: Cart Reminder Card ★ -->
+        <div class="cart-reminder">
+          <!-- Merge hint (non-intrusive) -->
+          <div class="merge-pill">🚚 5分钟内合并配送 · 免额外配送费</div>
+
+          <div class="reminder-header">
+            <div class="reminder-icon-wrap">
+              <div class="reminder-icon">🛒</div>
+              <div class="reminder-dot">2</div>
+            </div>
+            <div class="reminder-text">
+              <h4>购物车还有 2 件商品</h4>
+              <p>与本单合并配送，无需额外等待</p>
+            </div>
+          </div>
+
+          <!-- Item previews -->
+          <div class="preview-items">
+            <div class="preview-item">
+              <div class="preview-thumb">
+                🧄
+                <div class="preview-qty">2</div>
+              </div>
+              <div class="preview-name">蒜头去皮</div>
+              <div class="preview-price">$9.00</div>
+            </div>
+            <div class="preview-item">
+              <div class="preview-thumb">
+                🌶️
+                <div class="preview-qty">1</div>
+              </div>
+              <div class="preview-name">红辣椒</div>
+              <div class="preview-price">$2.80</div>
+            </div>
+            <div class="preview-item" style="opacity:.4;align-self:center;">
+              <div style="font-size:20px;color:#ccc;">···</div>
+            </div>
+          </div>
+
+          <!-- CTA buttons -->
+          <div class="reminder-actions">
+            <button class="btn-primary-blue">
+              🛒 去结算 · $11.80
+            </button>
+            <button class="btn-secondary">稍后再说</button>
+          </div>
+        </div>
+
+        <!-- Other actions -->
+        <div class="action-row">
+          <div class="btn-ghost">查看订单详情</div>
+          <div class="btn-ghost" style="color:#22c55e;border-color:#86efac;">返回首页</div>
+        </div>
+
+        <div style="height:20px;"></div>
+      </div>
+      <div class="tab-bar">
+        <div class="tab-item"><span class="tab-icon">🏠</span><span>首页</span></div>
+        <div class="tab-item"><span class="tab-icon">🔍</span><span>搜索</span></div>
+        <div class="tab-item">
+          <div class="tab-dot"><span class="tab-icon">🛒</span><div class="badge-dot"></div></div>
+          <span>购物车</span>
+        </div>
+        <div class="tab-item active"><span class="tab-icon">📦</span><span>订单</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Flow Arrow -->
+  <div class="flow-arrow">
+    <div class="fa">→</div>
+    <span>点击<br/>去结算</span>
+  </div>
+
+  <!-- ── Phone 2: Cart Page ── -->
+  <div class="phone-wrap">
+    <div class="phone-label">② 购物车 — 独立结算</div>
+    <div class="phone">
+      <div class="status-bar"><span>9:44</span><span>🔋●●●</span></div>
+      <div class="top-nav">
+        <span class="nav-back">‹</span>
+        <span class="nav-title">购物车</span>
+        <span style="font-size:11px;color:#3b82f6;margin-left:auto;font-weight:600;">清空</span>
+      </div>
+      <div class="scroll-area">
+
+        <!-- Merge callout -->
+        <div class="merge-hint" style="margin:8px 10px 4px;border-radius:9px;">
+          🚚 <span>距本次 Smart List 订单 <strong>4分38秒</strong>，合并配送可免配送费 · 请尽快结算</span>
+        </div>
+
+        <!-- Cart items -->
+        <div class="cart-section">
+          <div class="cart-section-title">
+            🛒 购物车商品
+            <span style="font-size:10px;color:#999;font-weight:400;margin-left:auto;">2件</span>
+          </div>
+          <div class="cart-item">
+            <div class="cimg">🧄</div>
+            <div class="cinfo">
+              <div class="cname">蒜头（去皮）</div>
+              <div class="cspec">1kg/包 · 常温</div>
+              <div class="cprice">$4.50/包</div>
+            </div>
+            <div class="cqty">
+              <div class="cqbtn">−</div>
+              <div class="cqnum">2</div>
+              <div class="cqbtn filled">+</div>
+            </div>
+          </div>
+          <div class="cart-item">
+            <div class="cimg">🌶️</div>
+            <div class="cinfo">
+              <div class="cname">新鲜红辣椒</div>
+              <div class="cspec">500g/包 · 冷藏</div>
+              <div class="cprice">$2.80/包</div>
+            </div>
+            <div class="cqty">
+              <div class="cqbtn">−</div>
+              <div class="cqnum">1</div>
+              <div class="cqbtn filled">+</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Price summary -->
+        <div class="price-summary">
+          <div class="price-row">
+            <span>商品小计</span>
+            <span class="pv">$11.80</span>
+          </div>
+          <div class="price-row">
+            <span>配送费</span>
+            <span class="pv" style="color:#22c55e;">免费（合并配送）</span>
+          </div>
+          <div class="price-row">
+            <span>GST (9%)</span>
+            <span class="pv" style="font-size:12px;font-weight:400;color:#666;">$1.06</span>
+          </div>
+          <div class="price-row" style="padding-top:8px;">
+            <span>应付总额</span>
+            <span class="pv">$12.86</span>
+          </div>
+        </div>
+
+        <!-- Note -->
+        <div style="padding:10px 14px;">
+          <div style="font-size:10px;color:#999;line-height:1.6;background:#f9f9f9;border-radius:8px;padding:9px;">
+            💡 本单来源：<span style="color:#2563eb;font-weight:600;">购物车（用户加购）</span>，独立于 Smart List 订单 #FM-0012
+          </div>
+        </div>
+
+        <div style="height:70px;"></div>
+      </div>
+      <div class="bottom-bar">
+        <button class="cart-checkout-btn">
+          <div class="bl">确认下单 · 购物车<span>2件商品 · 合并配送</span></div>
+          <div class="bp">$12.86</div>
+          <span>›</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Flow Arrow -->
+  <div class="flow-arrow">
+    <div class="fa">→</div>
+    <span>支付<br/>成功</span>
+  </div>
+
+  <!-- ── Phone 3: Cart order success ── -->
+  <div class="phone-wrap">
+    <div class="phone-label">③ 购物车下单成功</div>
+    <div class="phone">
+      <div class="status-bar"><span>9:45</span><span>🔋●●●</span></div>
+      <div class="top-nav">
+        <span class="nav-back">‹</span>
+        <span class="nav-title">下单成功</span>
+      </div>
+      <div class="scroll-area">
+        <div class="success-hero">
+          <div class="success-circle">✅</div>
+          <div class="success-title">购物车订单成功！</div>
+          <div class="success-sub">已与 #FM-0012 合并配送 · 无额外费用</div>
+        </div>
+
+        <!-- Merged order summary -->
+        <div class="order-summary">
+          <div class="summary-row">
+            <span class="label">本单来源</span>
+            <span class="value">
+              <span style="font-size:9px;font-weight:700;color:#2563eb;background:#dbeafe;padding:2px 5px;border-radius:4px;">🛒 购物车</span>
+            </span>
+          </div>
+          <div class="summary-row">
+            <span class="label">合并至订单</span>
+            <span class="value" style="color:#22c55e;">#FM-0012</span>
+          </div>
+          <div class="summary-row">
+            <span class="label">本单金额</span>
+            <span class="value">$12.86</span>
+          </div>
+          <div class="summary-row" style="border-bottom:none;">
+            <span class="label">节省配送费</span>
+            <span class="value" style="color:#22c55e;">$3.50 ✓</span>
+          </div>
+        </div>
+
+        <!-- Total summary -->
+        <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:10px;margin:10px 12px;padding:12px 14px;">
+          <div style="font-size:11px;font-weight:700;color:#166534;margin-bottom:8px;">🎉 今日采购汇总</div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;padding:3px 0;border-bottom:1px solid #bbf7d0;">
+            <span style="color:#166534;">Smart List 订单</span>
+            <span style="font-weight:600;color:#111;">$206.45</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;padding:3px 0;border-bottom:1px solid #bbf7d0;">
+            <span style="color:#166534;">购物车订单</span>
+            <span style="font-weight:600;color:#111;">$12.86</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;padding:5px 0;font-weight:800;">
+            <span style="color:#166534;">合计</span>
+            <span style="color:#22c55e;">$219.31</span>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <div class="btn-ghost">查看合并订单详情</div>
+          <div class="btn-ghost" style="color:#22c55e;border-color:#86efac;">返回首页</div>
+        </div>
+        <div style="height:20px;"></div>
+      </div>
+      <div class="tab-bar">
+        <div class="tab-item"><span class="tab-icon">🏠</span><span>首页</span></div>
+        <div class="tab-item"><span class="tab-icon">🔍</span><span>搜索</span></div>
+        <div class="tab-item"><span class="tab-icon">🛒</span><span>购物车</span></div>
+        <div class="tab-item active"><span class="tab-icon">📦</span><span>订单</span></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- phones-row -->
+
+<!-- ─── Design Notes ─── -->
+<div class="design-notes">
+  <h3>🎨 设计要点 — 非强制引导原则</h3>
+  <div class="notes-grid">
+    <div class="note-item">
+      <span class="note-icon">💡</span>
+      <div>
+        <div class="note-title">非强制 · 可关闭</div>
+        <div class="note-body">购物车提示以卡片形式内嵌在订单成功页，用户可点「稍后再说」跳过，不阻断主流程，不强制弹层打断。</div>
+      </div>
+    </div>
+    <div class="note-item">
+      <span class="note-icon">👁</span>
+      <div>
+        <div class="note-title">商品预览增加转化</div>
+        <div class="note-body">在引导卡内直接展示购物车商品缩略图和价格，让用户一眼看到「值得结算的具体内容」，降低决策成本。</div>
+      </div>
+    </div>
+    <div class="note-item">
+      <span class="note-icon">🚚</span>
+      <div>
+        <div class="note-title">合并配送钩子</div>
+        <div class="note-body">「5分钟内合并配送免配送费」作为正向激励，提升紧迫感但不制造焦虑。购物车页面显示实时倒计时强化转化。</div>
+      </div>
+    </div>
+    <div class="note-item">
+      <span class="note-icon">🏷</span>
+      <div>
+        <div class="note-title">来源标签保持清晰</div>
+        <div class="note-body">购物车订单全程标注「购物车」蓝色标签，与 Smart List 绿色标签区分，合并后订单详情页也分来源展示，不混淆。</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

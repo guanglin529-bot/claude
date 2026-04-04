@@ -1,0 +1,4 @@
+{"type":"server-started","port":57783,"host":"127.0.0.1","url_host":"localhost","url":"http://localhost:57783","screen_dir":"/Users/chenguanglin/Desktop/workspace/claude/首页补货/.superpowers/brainstorm/60396-1775299222/content","state_dir":"/Users/chenguanglin/Desktop/workspace/claude/首页补货/.superpowers/brainstorm/60396-1775299222/state"}
+{"type":"screen-added","file":"/Users/chenguanglin/Desktop/workspace/claude/首页补货/.superpowers/brainstorm/60396-1775299222/content/homepage-prototype.html"}
+{"type":"screen-added","file":"/Users/chenguanglin/Desktop/workspace/claude/首页补货/.superpowers/brainstorm/60396-1775299222/content/meeting-rules-prototype.html"}
+{"type":"server-stopped","reason":"idle timeout"}
